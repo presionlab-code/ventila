@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "presionlab.temperaturas",
+  "name": "Temperatures",
+  "version": "1.0.0",
+  "author": "PresionLAB",
+  "description": "Mac Pro temperatures and fan in the bar, from the Ventila service",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Temperatures",
+    "description": "Hottest component in the bar; CPU, GPUs, memory and fan in the panel",
+    "category": "System",
+    "allowMultiple": false
+  }
+}

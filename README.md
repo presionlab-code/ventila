@@ -48,3 +48,16 @@ The service runs as root to write `fan1_min` on the `applesmc` device. Raising
 the minimum leaves the SMC free to go faster on its own, so a crash can never
 slow the fan down; stopping the service hands the fan back to the SMC.
 Settings live in `/var/lib/ventila/config.json`, writable by the `wheel` group.
+
+## Bar widget
+
+`barra/presionlab.temperaturas/` is an Omarchy shell plugin that shows the
+hottest component in the bar (red from 75 °C) and, on click, a panel with the
+CPU, both GPUs, the memory, the fan, and the four modes. Right click opens
+Ventila; middle click toggles full speed. It reads the service's
+`/run/ventila/estado.json`, so the shell never touches the hardware.
+
+```sh
+cp -r barra/presionlab.temperaturas ~/.config/omarchy/plugins/
+omarchy bar put presionlab.temperaturas --before omarchy.network
+```
