@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Ventila
+Name[es]=Ventila
+Comment=Control the Mac Pro fan: automatic, fixed, by temperature, or full speed
+Comment[es]=Controla el ventilador de la Mac Pro: automático, fijo, por temperatura o al máximo
+Exec=ventila
+Icon=ventila
+Terminal=false
+Categories=Utility;System;
+Keywords=fan;temperature;mac;smc;ventilador;temperatura;
+StartupWMClass=ventila

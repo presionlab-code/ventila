@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="CurvaFan.qml">CurvaFan.qml</file>
+        <file alias="i18n/es.json">i18n/es.json</file>
+        <file alias="i18n/es-MX.json">i18n/es-MX.json</file>
+    </qresource>
+</RCC>

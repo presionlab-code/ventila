@@ -1,0 +1,14 @@
+post_install() {
+  systemctl daemon-reload
+  systemctl enable --now ventila.service
+}
+
+post_upgrade() {
+  systemctl daemon-reload
+  systemctl restart ventila.service
+}
+
+pre_remove() {
+  # Stopping the service hands the fan back to the Mac's own control.
+  systemctl disable --now ventila.service
+}

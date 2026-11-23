@@ -1,0 +1,21 @@
+[Unit]
+Description=Ventila: Mac Pro fan control
+Documentation=https://github.com/indigo2121/ventila
+After=sysinit.target
+
+[Service]
+# Runs as root to write the SMC; files it creates belong to the wheel group so
+# the window (your user) can change the mode.
+ExecStart=/usr/bin/ventila daemon
+Group=wheel
+UMask=0002
+StateDirectory=ventila
+StateDirectoryMode=2775
+RuntimeDirectory=ventila
+RuntimeDirectoryMode=0755
+Environment=QT_QPA_PLATFORM=offscreen
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
