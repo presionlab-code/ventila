@@ -83,3 +83,49 @@ Ventila; middle click toggles full speed. It reads the service's
 cp -r barra/presionlab.temperaturas ~/.config/omarchy/plugins/
 omarchy bar put presionlab.temperaturas --before omarchy.network
 ```
+
+## Show "FirePro" in About
+
+Not part of Ventila, just handy on the same Mac: Omarchy's About screen
+(fastfetch) names the cards after their chip, so a FirePro D700 shows up as a
+Radeon R9 200 / HD 7900. This reads the name Apple gave the card and its real
+memory instead.
+
+| Before | After |
+|---|---|
+| AMD Radeon R9 200 / HD 7900 Series | AMD FirePro D700 (6 GB) |
+
+1. If you have no config of your own yet, start from Omarchy's:
+
+   ```sh
+   mkdir -p ~/.config/fastfetch
+   cp -n /etc/fastfetch/config.jsonc ~/.config/fastfetch/
+   ```
+
+2. In `~/.config/fastfetch/config.jsonc`, replace the whole block that has
+   `"type": "gpu"` with these two, one per card:
+
+```jsonc
+{
+  "type": "command",
+  "key": "│ ├",
+  "keyColor": "green",
+  "text": "s=$(lspci -D -d ::0300 | sed -n '1p' | cut -d' ' -f1); [ -n \"$s\" ] && echo \"AMD $(lspci -D -vmm -s $s | sed -n 's/^SDevice:[[:space:]]*//p') ($(( $(cat /sys/bus/pci/devices/$s/mem_info_vram_total) / 1073741824 )) GB)\""
+},
+{
+  "type": "command",
+  "key": "│ ├",
+  "keyColor": "green",
+  "text": "s=$(lspci -D -d ::0300 | sed -n '2p' | cut -d' ' -f1); [ -n \"$s\" ] && echo \"AMD $(lspci -D -vmm -s $s | sed -n 's/^SDevice:[[:space:]]*//p') ($(( $(cat /sys/bus/pci/devices/$s/mem_info_vram_total) / 1073741824 )) GB)\""
+},
+```
+
+3. Run `fastfetch` to see it.
+
+It only changes the text on screen, not the driver or the speed. Tested with two
+D700; the D300 and D500 should work the same way, but nobody has tried them yet.
+It needs `lspci` and the `amdgpu` driver, so it is not for NVIDIA or Intel cards.
+
+**En español:** Acerca de muestra las tarjetas con el nombre del chip (Radeon R9
+200 / HD 7900). Para que diga FirePro D700 (6 GB), cambia el bloque `"type": "gpu"` de
+`~/.config/fastfetch/config.jsonc` por los dos de arriba. Solo cambia el texto.
