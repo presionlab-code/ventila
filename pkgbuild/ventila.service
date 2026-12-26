@@ -1,12 +1,16 @@
 [Unit]
 Description=Ventila: Mac Pro fan control
-Documentation=https://github.com/indigo2121/ventila
+Documentation=https://github.com/presionlab-code/ventila
 After=sysinit.target
 
 [Service]
 # Runs as root to write the SMC; files it creates belong to the wheel group so
 # the window (your user) can change the mode.
 ExecStart=/usr/bin/ventila daemon
+# However the service ends (even killed or hung), the SMC gets the fan back.
+ExecStopPost=/usr/bin/ventila release
+WatchdogSec=20
+NotifyAccess=main
 Group=wheel
 UMask=0002
 StateDirectory=ventila

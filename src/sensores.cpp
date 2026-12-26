@@ -68,13 +68,37 @@ Lectura Sensores::leer() const {
     return l;
 }
 
-bool Sensores::escribirMinimo(int rpm, QString *error) const {
-    QFile f(m_smc + "/fan1_min");
-    if (m_smc.isEmpty() || !f.open(QIODevice::WriteOnly)) {
+bool Sensores::escribir(const QString &archivo, int valor, QString *error) const {
+    QFile f(m_smc + "/" + archivo);
+    // Unbuffered, so an error from the SMC shows up here and not on close.
+    if (m_smc.isEmpty() || !f.open(QIODevice::WriteOnly | QIODevice::Unbuffered) || f.write(QByteArray::number(valor)) < 0) {
         if (error)
             *error = m_smc.isEmpty() ? "applesmc not found" : f.errorString();
         return false;
     }
-    f.write(QByteArray::number(rpm));
     return true;
+}
+
+bool Sensores::escribirMinimo(int rpm, QString *error) const { return escribir("fan1_min", rpm, error); }
+
+bool Sensores::admiteManual() const {
+    return !m_smc.isEmpty() && QFile::exists(m_smc + "/pwm1_enable") && QFile::exists(m_smc + "/fan1_target");
+}
+
+bool Sensores::escribirManual(int rpm, QString *error) const {
+    // pwm1_enable: 1 is manual, 2 is the SMC. The SMC may take the fan back
+    // (after a suspend, for one), so both are checked on every call.
+    if (leerTexto(m_smc + "/pwm1_enable") != "1" && !escribir("pwm1_enable", 1, error))
+        return false;
+    if (leerTexto(m_smc + "/fan1_target").toInt() != rpm && !escribir("fan1_target", rpm, error)) {
+        liberar();
+        return false;
+    }
+    return true;
+}
+
+bool Sensores::liberar(QString *error) const {
+    if (!admiteManual() || leerTexto(m_smc + "/pwm1_enable") == "2")
+        return true;
+    return escribir("pwm1_enable", 2, error);
 }

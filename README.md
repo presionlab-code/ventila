@@ -12,13 +12,30 @@ pick. The service starts at boot and keeps working with the window closed.
 | Mode | What it does |
 |---|---|
 | Automatic | The SMC decides alone (its own behaviour) |
-| Fixed speed | A constant speed between the fan's floor (790 rpm) and its top (2229 rpm) |
+| Fixed speed | A constant speed between the fan's floor (790 rpm) and its top |
 | By temperature | Slow below a start temperature, full speed at the top one, following the CPU, the GPUs, the memory, or the hottest of all |
 | Maximum | Full speed all the time |
 
 At 88 °C the fan goes to full speed in every mode, and a missing sensor counts
 as hot. At startup it keeps the last mode or starts in automatic, as you choose.
 It cannot stop the fan: the SMC never lets it spin below 790 rpm.
+
+## Install
+
+On Omarchy or Arch, with a Mac Pro (Late 2013):
+
+```sh
+git clone https://github.com/presionlab-code/ventila && cd ventila && bin/install
+```
+
+It builds the package, asks for your password, and starts `ventila.service`.
+To remove it: `sudo pacman -R ventila`.
+
+**En español:** controla el ventilador de la Mac Pro de 2013 en Omarchy. La app
+sale en español si el sistema está en español. Se instala con la línea de arriba.
+
+> This program controls real cooling hardware. Use it at your own risk and only
+> on a Mac Pro (Late 2013).
 
 ## Shortcuts
 
@@ -44,9 +61,14 @@ bin/test      # unit tests, offscreen
 bin/install   # builds the package; installs the app and enables ventila.service
 ```
 
-The service runs as root to write `fan1_min` on the `applesmc` device. Raising
-the minimum leaves the SMC free to go faster on its own, so a crash can never
-slow the fan down; stopping the service hands the fan back to the SMC.
+The service runs as root to drive the `applesmc` device. Fixed speed and By
+temperature take manual control (`pwm1_enable`, `fan1_target`), so they can also
+slow the fan down when the SMC holds it at full speed, as it does when it loses
+some of its own sensors. In manual the fan climbs from 70 °C to full speed at
+85 °C whatever the setting, and goes back to the SMC if the CPU, a GPU, or the
+memory cannot be read. Automatic and Maximum leave the SMC in charge and only
+set `fan1_min`. Stopping the service, a crash, or a hang (systemd watchdog)
+hands the fan back to the SMC.
 Settings live in `/var/lib/ventila/config.json`, writable by the `wheel` group.
 
 ## Bar widget

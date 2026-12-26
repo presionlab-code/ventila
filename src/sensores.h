@@ -17,6 +17,8 @@ struct Lectura {
     bool valida = false;
 
     double gpu() const { return qMax(gpu1, gpu2); }
+    // Every part that heats up can be read. Without this the SMC keeps the fan.
+    bool completa() const { return cpu >= 0 && gpu1 >= 0 && gpu2 >= 0 && memoria >= 0; }
     double maxima() const { return qMax(qMax(cpu, gpu()), memoria); }
 };
 
@@ -27,14 +29,20 @@ public:
     explicit Sensores(const QString &hwmonRoot = "/sys/class/hwmon");
 
     Lectura leer() const;
-    // The fan is driven by raising its minimum: the SMC still speeds it up on
-    // its own when it thinks it should, so a crash here can never slow it down.
+    // Raising the minimum leaves the SMC free to go faster on its own.
     bool escribirMinimo(int rpm, QString *error = nullptr) const;
+    // Manual control: the SMC obeys this speed, up or down. Needed when it holds
+    // the fan at full speed because it lost some of its own sensors.
+    bool admiteManual() const;
+    bool escribirManual(int rpm, QString *error = nullptr) const;
+    // Hands the fan back to the SMC. Safe to call at any time.
+    bool liberar(QString *error = nullptr) const;
     QString dispositivo() const { return m_smc; }
 
     static int rpmMinimoDeFabrica() { return 790; }
 
 private:
+    bool escribir(const QString &archivo, int valor, QString *error) const;
     QString buscar(const QString &nombre) const;
     double etiqueta(const QString &dir, const QStringList &etiquetas, bool maximo) const;
 

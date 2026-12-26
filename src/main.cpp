@@ -43,7 +43,8 @@ static int uso(QTextStream &err) {
     err << "Usage: ventila [open]\n"
            "       ventila status [--json]\n"
            "       ventila mode auto|max|curve|fixed <rpm>\n"
-           "       ventila daemon   (run by ventila.service)\n";
+           "       ventila daemon   (run by ventila.service)\n"
+           "       ventila release  (hands the fan back to the SMC; needs root)\n";
     return 1;
 }
 
@@ -80,6 +81,12 @@ static int comando(int argc, char *argv[]) {
         out << "Mode set: " << a.value(1) << "\n";
         return 0;
     }
+    if (a.value(0) == "release") {
+        QString error;
+        const Sensores s;
+        if (!s.liberar(&error) || !s.escribirMinimo(Sensores::rpmMinimoDeFabrica(), &error)) { err << "Cannot release the fan: " << error << "\n"; return 1; }
+        return 0;
+    }
     return uso(err);
 }
 
@@ -90,7 +97,7 @@ int main(int argc, char *argv[]) {
 
     QGuiApplication app(argc, argv);
     app.setApplicationName("ventila");
-    app.setApplicationVersion("0.1.0");
+    app.setApplicationVersion("0.2.0");
     app.setDesktopFileName("ventila");
     app.setWindowIcon(QIcon::fromTheme("ventila"));
     QQuickStyle::setStyle("Material");
