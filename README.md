@@ -1,8 +1,23 @@
-# Ventila
+<p align="center"><img src="docs/icono.png" alt="Ventila icon: a red fan" width="168"></p>
 
-Fan control for the Mac Pro (Late 2013) on Omarchy, in the spirit of Macs Fan Control.
+<h1 align="center">Ventila</h1>
 
-![Ventila](captura.png)
+<p align="center">by <b>PresionLAB</b><br>
+Fan control for the Mac Pro (Late 2013) on Omarchy,<br>in the spirit of Macs Fan Control.</p>
+
+<p align="center"><a href="https://github.com/presionlab-code/ventila/releases/latest"><b>Latest version</b></a> · <a href="README.es.md">Leer en español</a></p>
+
+<p align="center">
+  <img src="docs/screenshots/temperature.png" alt="By temperature" width="31%">
+  <img src="docs/screenshots/fixed.png" alt="Fixed speed" width="31%">
+  <img src="docs/screenshots/automatic.png" alt="Automatic" width="31%">
+</p>
+
+**On this page:** [How it works](#how-it-works) · [Install](#install) · [Settings](#settings) · [Shortcuts](#shortcuts) ·
+[Command line](#command-line) · [Bar widget](#bar-widget) · [If something happens](#if-something-happens) · [Build](#build) ·
+[Show "FirePro" in About](#show-firepro-in-about)
+
+## How it works
 
 On Linux the Mac's SMC never hears about the GPUs, so the fan stays at its
 floor while the machine heats up. Ventila runs a small system service that
@@ -29,13 +44,29 @@ git clone https://github.com/presionlab-code/ventila && cd ventila && bin/instal
 ```
 
 It builds the package, asks for your password, and starts `ventila.service`.
-To remove it: `sudo pacman -R ventila`.
+Then open **Ventila** from the app launcher, or run `ventila`. Changing the mode needs your user in the `wheel`
+group, as it is on Omarchy by default.
 
-**En español:** controla el ventilador de la Mac Pro de 2013 en Omarchy. La app
-sale en español si el sistema está en español. Se instala con la línea de arriba.
+To update, run `git pull && bin/install` in the same folder. To remove it: `sudo pacman -R ventila`.
 
 > This program controls real cooling hardware. Use it at your own risk and only
 > on a Mac Pro (Late 2013).
+
+## Settings
+
+<p align="center">
+  <img src="docs/screenshots/temperature.png" alt="By temperature, with its curve" width="48%">
+  <img src="docs/screenshots/maximum.png" alt="Maximum" width="48%">
+</p>
+
+| Setting | Where |
+|---|---|
+| Which reading to follow: CPU, GPUs, memory, or the hottest of all | **By temperature** → **Follow** |
+| When it starts speeding up and when it reaches full speed | **By temperature** → the two handles above the curve |
+| The speed | **Fixed speed** → the slider, or `+` and `-` |
+| What to do when the machine starts | **At startup** → keep the last mode or start in automatic |
+
+The white dot on the curve is where the machine is right now. A reading turns red when it is hot.
 
 ## Shortcuts
 
@@ -54,6 +85,27 @@ ventila status [--json]
 ventila mode auto|max|curve|fixed <rpm>
 ```
 
+## Bar widget
+
+`barra/presionlab.temperaturas/` is an Omarchy shell plugin that shows the
+hottest component in the bar (red from 75 °C) and, on click, a panel with the
+CPU, both GPUs, the memory, the fan, and the four modes. Right click opens
+Ventila; middle click toggles full speed. It reads the service's
+`/run/ventila/estado.json`, so the shell never touches the hardware.
+
+```sh
+cp -r barra/presionlab.temperaturas ~/.config/omarchy/plugins/
+omarchy bar put presionlab.temperaturas --before omarchy.network
+```
+
+## If something happens
+
+- **It says the service is not running.** Run `sudo systemctl enable --now ventila`.
+- **It cannot save a setting.** Your user is not in the `wheel` group.
+- **The fan is at full speed and will not slow down.** Something reached 88 °C or a sensor stopped answering. Check
+  the readings with `ventila status`.
+- **You want the Mac to decide again.** Pick **Automatic**, or stop the service: it hands the fan back.
+
 ## Build
 
 ```sh
@@ -70,19 +122,6 @@ memory cannot be read. Automatic and Maximum leave the SMC in charge and only
 set `fan1_min`. Stopping the service, a crash, or a hang (systemd watchdog)
 hands the fan back to the SMC.
 Settings live in `/var/lib/ventila/config.json`, writable by the `wheel` group.
-
-## Bar widget
-
-`barra/presionlab.temperaturas/` is an Omarchy shell plugin that shows the
-hottest component in the bar (red from 75 °C) and, on click, a panel with the
-CPU, both GPUs, the memory, the fan, and the four modes. Right click opens
-Ventila; middle click toggles full speed. It reads the service's
-`/run/ventila/estado.json`, so the shell never touches the hardware.
-
-```sh
-cp -r barra/presionlab.temperaturas ~/.config/omarchy/plugins/
-omarchy bar put presionlab.temperaturas --before omarchy.network
-```
 
 ## Show "FirePro" in About
 
@@ -126,6 +165,6 @@ It only changes the text on screen, not the driver or the speed. Tested with two
 D700; the D300 and D500 should work the same way, but nobody has tried them yet.
 It needs `lspci` and the `amdgpu` driver, so it is not for NVIDIA or Intel cards.
 
-**En español:** Acerca de muestra las tarjetas con el nombre del chip (Radeon R9
-200 / HD 7900). Para que diga FirePro D700 (6 GB), cambia el bloque `"type": "gpu"` de
-`~/.config/fastfetch/config.jsonc` por los dos de arriba. Solo cambia el texto.
+## License
+
+See [LICENSE](LICENSE).
